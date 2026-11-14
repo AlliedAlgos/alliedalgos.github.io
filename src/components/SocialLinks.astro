@@ -1,0 +1,26 @@
+---
+import { site } from "../lib/site";
+
+interface Props {
+  /** `icon`: bordered square buttons (hero). `footer`: coloured hover states. */
+  variant?: "icon" | "footer";
+  class?: string;
+}
+const { variant = "icon", class: extra = "" } = Astro.props;
+---
+
+<ul class={`flex items-center gap-2 sm:gap-3 ${extra}`}>
+  {site.social.map((s) => (
+    <li>
+      <a
+        href={s.href}
+        target="_blank"
+        rel="noopener noreferrer me"
+        aria-label={`${site.name} on ${s.name}`}
+        class={variant === "icon" ? "icon-btn" : `icon-btn text-blue-100 ${s.hover}`}
+      >
+        <i class={`${s.brand ? "fa-brands" : "fa-solid"} fa-${s.icon}`} aria-hidden="true"></i>
+      </a>
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,37 @@
+---
+import { initials } from "../lib/site";
+
+interface Props {
+  name: string;
+  role: string;
+  bio?: string;
+  photo?: string;
+  link?: string;
+}
+const { name, role, bio, photo, link } = Astro.props;
+---
+
+<article class="group relative pb-14">
+  <!-- Photo card (back layer) -->
+  <div class="relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/25 bg-blue-800 shadow-xl transition-colors duration-300 group-hover:border-white/50">
+    {photo ? (
+      <img src={photo} alt={`${name}, ${role}`} width="480" height="600" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+    ) : (
+      <div class="flex h-full w-full items-center justify-center text-7xl font-black tracking-widest text-white/80" aria-hidden="true">{initials(name)}</div>
+    )}
+    <div class="absolute inset-0 bg-gradient-to-t from-blue-950/50 via-transparent to-transparent"></div>
+    <span class="chip absolute left-4 top-4 !bg-blue-950/80 backdrop-blur-md">{role}</span>
+  </div>
+
+  <!-- Text card (front layer, offset over the photo) -->
+  <div class="card-light absolute inset-x-5 bottom-0 !bg-blue-900/85 !p-5 text-center shadow-2xl">
+    <h3 class="text-2xl font-black leading-tight text-white">
+      {link ? (
+        <a href={link} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:underline">
+          {name} <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70" aria-hidden="true"></i>
+        </a>
+      ) : name}
+    </h3>
+    {bio && <p class="prose-body mt-2 !text-xs">{bio}</p>}
+  </div>
+</article>

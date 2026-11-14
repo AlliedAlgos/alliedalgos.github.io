@@ -1,0 +1,57 @@
+{
+  "name": "Allied Algorithms",
+  "shortName": "Allied Algos",
+  "teamNumber": "600757",
+  "url": "https://alliedalgos.org",
+  "locale": "en_US",
+  "tagline": "Where Engineering Meets Creativity",
+  "description": "Allied Algorithms is FIRST LEGO League team 600757 from Wilton, Connecticut. We share open-source robot designs and programming tools for FLL teams.",
+  "keywords": [
+    "FIRST LEGO League",
+    "allied algos",
+    "Allied",
+    "FLL",
+    "FLL team 600757",
+    "Allied Algorithms",
+    "open source FLL robot",
+    "SPIKE Prime",
+    "LEGO robot design",
+    "Wilton CT robotics"
+  ],
+  "email": "alliedalgos@robolyst.org",
+  "location": {
+    "city": "Wilton",
+    "region": "CT",
+    "country": "US",
+    "latitude": 41.1866,
+    "longitude": -73.4082
+  },
+  "foundingYear": 2020,
+  "themeColor": "#60a5fa",
+  "images": {
+    "logo": "/images/Allied-Algorithms_logo.svg",
+    "og": "/images/team-photo.jpg",
+    "ogAlt": "The Allied Algorithms FLL team 600757 together"
+  },
+  "stats": {
+    "globalViews": 21891
+  },
+  "social": [
+    { "name": "YouTube", "icon": "youtube", "brand": true, "href": "https://www.youtube.com/@alliedalgorithms", "hover": "hover:text-red-500 hover:border-red-500/30 hover:bg-red-500/10" },
+    { "name": "Instagram", "icon": "instagram", "brand": true, "href": "https://www.instagram.com/allied.algorithm/", "hover": "hover:text-pink-500 hover:border-pink-500/30 hover:bg-pink-500/10" },
+    { "name": "Facebook", "icon": "facebook", "brand": true, "href": "https://www.facebook.com/profile.php?id=61585941825799", "hover": "hover:text-blue-500 hover:border-blue-500/30 hover:bg-blue-500/10" },
+    { "name": "GitHub", "icon": "github", "brand": true, "href": "https://github.com/AlliedAlgos", "hover": "hover:text-white hover:border-white/20 hover:bg-white/10" }
+  ],
+  "nav": [
+    { "label": "About Us", "href": "/about-us/" },
+    { "label": "Seasons", "href": "/seasons/" },
+    { "label": "Projects", "href": "/projects/", "menu": true }
+  ],
+  "cta": { "label": "Contact", "href": "/contact-us/" },
+  "usefulLinks": [
+    { "label": "FIRST LEGO League", "href": "https://www.firstlegoleague.org/" },
+    { "label": "FIRST Robotics", "href": "https://www.firstinspires.org/" },
+    { "label": "Robolyst", "href": "https://robolyst.org" }
+  ],
+  "contactFormUrl": "https://robolyst.org/embed/form/form_d4hq0d28etvtp6e8ht7z?bg=transparent"
+}

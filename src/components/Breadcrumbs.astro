@@ -1,0 +1,15 @@
+---
+import type { Crumb } from "../lib/site";
+interface Props { items: Crumb[] }
+const { items } = Astro.props;
+const trail = [{ name: "Home", href: "/" }, ...items];
+---
+
+<nav aria-label="Breadcrumb" class="crumbs">
+  {trail.map((c, i) => (
+    <>
+      {i > 0 && <span class="text-white/30" aria-hidden="true">/</span>}
+      {i === trail.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.href}>{c.name}</a>}
+    </>
+  ))}
+</nav>

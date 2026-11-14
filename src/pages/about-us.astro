@@ -1,173 +1,57 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import { parse } from 'smol-toml';
-import { readFileSync } from 'fs';
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import MemberCard from "../components/MemberCard.astro";
+import CtaBanner from "../components/CtaBanner.astro";
+import { site, members } from "../lib/site";
 
-const dataRaw = readFileSync('./src/data/members.toml', 'utf-8');
-const { members } = parse(dataRaw);
+const title = `About Us | Meet FLL Team ${site.teamNumber}`;
+const description = `Meet the members, coaches and mentors behind ${site.name}, FIRST LEGO League team ${site.teamNumber} from ${site.location.city}, ${site.location.region}.`;
 
-const title = "About Us | Allied Algorithms FLL Team 600757";
-const description = "Meet the members, coaches, and mentors behind Allied Algorithms FLL Robotics Team 600757.";
+const byRole = (...roles: string[]) => members.filter((m) => roles.includes(m.role.toLowerCase()));
+const sections = [
+  { eyebrow: "The Roster", title: "Team Members", people: members.filter((m) => !["coach", "mentor"].includes(m.role.toLowerCase())), cols: "sm:grid-cols-2 lg:grid-cols-3" },
+  { eyebrow: "Leadership", title: "Coaches", people: byRole("coach"), cols: "sm:grid-cols-2 lg:grid-cols-3" },
+  { eyebrow: "Guidance", title: "Mentors", people: byRole("mentor"), cols: "sm:grid-cols-2 lg:grid-cols-3" },
+].filter((s) => s.people.length > 0);
 
-// Helper to get initials
-const getInitials = (name: string) => {
-  return name
-    .split(' ')
-    .map(n => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-};
-
-const coaches = members.filter((m: any) => m.role.toLowerCase() === 'coach');
-const mentors = members.filter((m: any) => m.role.toLowerCase() === 'mentor');
-const teamMembers = members.filter((m: any) => m.role.toLowerCase() !== 'coach' && m.role.toLowerCase() !== 'mentor');
+const personSchema = members.map((m) => ({
+  "@type": "Person",
+  name: m.name,
+  jobTitle: m.role,
+  memberOf: { "@id": `${site.url}/#organization` },
+  ...(m.link ? { url: m.link } : {}),
+}));
 ---
 
-<Layout title={title} description={description}>
-  <div class="w-full text-white font-mono bg-[#60a5fa] min-h-screen pb-32">
+<Layout title={title} description={description} breadcrumbs={[{ name: "About Us", href: "/about-us/" }]} schema={personSchema}>
+  <div class="page pb-32">
+    <div class="page-grid"></div>
 
-    <!-- Header Section -->
-    <section class="max-w-7xl mx-auto px-6 pt-24 pb-16 text-center">
-      <p class="text-xs md:text-sm uppercase tracking-widest text-blue-100 mb-4">
-        Wilton, CT &middot; Team 600757
-      </p>
-      <h1 class="text-5xl md:text-7xl font-black italic tracking-tighter uppercase mb-6 text-white">
-        About <span class="text-blue-100">Us</span>
-      </h1>
-      <p class="text-blue-50 text-lg md:text-xl max-w-2xl mx-auto font-light leading-relaxed">
-        Meet the talented students, dedicated coaches, and experienced mentors driving Allied Algorithms forward.
-      </p>
-    </section>
+    <PageHeader
+      eyebrow={`${site.location.city}, ${site.location.region} · Team ${site.teamNumber}`}
+      title="About"
+      accent="Us"
+      lede="Meet the talented students, dedicated coaches, and experienced mentors driving Allied Algorithms forward."
+    />
 
-    <!-- 1. Team Members Section -->
-    {teamMembers.length > 0 && (
-      <section class="max-w-7xl mx-auto px-6 py-12">
+    {sections.map((s) => (
+      <section class="container-page py-12" aria-labelledby={`h-${s.title}`}>
         <div class="mb-10">
-          <span class="text-xs uppercase tracking-widest text-blue-900 font-bold block mb-2">The Roster</span>
-          <h2 class="text-3xl md:text-4xl font-bold text-white tracking-tight">Team Members</h2>
+          <span class="eyebrow-dark mb-2">{s.eyebrow}</span>
+          <h2 id={`h-${s.title}`} class="section-title">{s.title}</h2>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-          {teamMembers.map((member: any) => (
-            <div class="bg-blue-600/40 border border-white/20 rounded-3xl p-6 shadow-xl backdrop-blur-md flex flex-col items-center text-center transition-all duration-300 hover:border-white/50">
-              <div class="w-28 h-28 rounded-2xl overflow-hidden mb-6 border border-white/20 bg-blue-900/60 flex items-center justify-center relative shadow-lg">
-                <img
-                  src={member.photo}
-                  alt={member.name}
-                  class="w-full h-full object-cover"
-                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-                />
-                <div class="hidden absolute inset-0 flex items-center justify-center bg-blue-800 text-white font-bold text-2xl tracking-widest">
-                  {getInitials(member.name)}
-                </div>
-              </div>
-              <h3 class="text-xl font-bold text-white mb-1">{member.name}</h3>
-              <span class="text-xs font-bold uppercase tracking-widest text-blue-100 bg-blue-700/60 px-3 py-1 rounded-full mb-4 border border-white/10">
-                {member.role}
-              </span>
-              {member.bio && (
-                <p class="text-blue-50 text-sm font-light leading-relaxed">{member.bio}</p>
-              )}
-            </div>
-          ))}
+        <div class={`grid grid-cols-1 gap-x-8 gap-y-10 ${s.cols}`}>
+          {s.people.map((m) => <MemberCard {...m} />)}
         </div>
       </section>
-    )}
+    ))}
 
-    <!-- 2. Coaches Section -->
-    {coaches.length > 0 && (
-      <section class="max-w-7xl mx-auto px-6 py-12">
-        <div class="mb-10">
-          <span class="text-xs uppercase tracking-widest text-blue-900 font-bold block mb-2">Leadership</span>
-          <h2 class="text-3xl md:text-4xl font-bold text-white tracking-tight">Coaches</h2>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {coaches.map((member: any) => (
-            <div class="bg-blue-600/40 border border-white/20 rounded-3xl p-6 shadow-xl backdrop-blur-md flex flex-col items-center text-center transition-all duration-300 hover:border-white/50">
-              <div class="w-32 h-32 rounded-2xl overflow-hidden mb-6 border border-white/20 bg-blue-900/60 flex items-center justify-center relative shadow-lg">
-                <img
-                  src={member.photo}
-                  alt={member.name}
-                  class="w-full h-full object-cover"
-                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-                />
-                <div class="hidden absolute inset-0 flex items-center justify-center bg-blue-800 text-white font-bold text-3xl tracking-widest">
-                  {getInitials(member.name)}
-                </div>
-              </div>
-              <h3 class="text-xl font-bold text-white mb-1">{member.name}</h3>
-              <span class="text-xs font-bold uppercase tracking-widest text-blue-100 bg-blue-700/60 px-3 py-1 rounded-full mb-4 border border-white/10">
-                {member.role}
-              </span>
-              {member.bio && (
-                <p class="text-blue-50 text-sm font-light leading-relaxed">{member.bio}</p>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-    )}
-
-    <!-- 3. Mentors Section -->
-    {mentors.length > 0 && (
-      <section class="max-w-7xl mx-auto px-6 py-12">
-        <div class="mb-10">
-          <span class="text-xs uppercase tracking-widest text-blue-900 font-bold block mb-2">Guidance</span>
-          <h2 class="text-3xl md:text-4xl font-bold text-white tracking-tight">Mentors</h2>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {mentors.map((member: any) => (
-            <div class="bg-blue-600/40 border border-white/20 rounded-3xl p-6 shadow-xl backdrop-blur-md flex flex-col items-center text-center transition-all duration-300 hover:border-white/50 relative">
-              <div class="w-32 h-32 rounded-2xl overflow-hidden mb-6 border border-white/20 bg-blue-900/60 flex items-center justify-center relative shadow-lg">
-                <img
-                  src={member.photo}
-                  alt={member.name}
-                  class="w-full h-full object-cover"
-                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-                />
-                <div class="hidden absolute inset-0 flex items-center justify-center bg-blue-800 text-white font-bold text-3xl tracking-widest">
-                  {getInitials(member.name)}
-                </div>
-              </div>
-              <h3 class="text-xl font-bold text-white mb-1">
-                {member.link ? (
-                  <a href={member.link} target="_blank" rel="noopener noreferrer" class="hover:underline text-white inline-flex items-center gap-1.5">
-                    {member.name} <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70"></i>
-                  </a>
-                ) : (
-                  member.name
-                )}
-              </h3>
-              <span class="text-xs font-bold uppercase tracking-widest text-blue-100 bg-blue-700/60 px-3 py-1 rounded-full mb-4 border border-white/10">
-                {member.role}
-              </span>
-              {member.bio && (
-                <p class="text-blue-50 text-sm font-light leading-relaxed">{member.bio}</p>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-    )}
-
-    <!-- CTA Section -->
-    <section class="max-w-5xl mx-auto px-6 pt-20 text-center">
-      <div class="bg-blue-600/50 border border-white/20 rounded-3xl p-10 md:p-14 backdrop-blur-md shadow-2xl relative overflow-hidden">
-        <div class="absolute inset-0 bg-blueprint-grid opacity-20 pointer-events-none"></div>
-        <div class="relative z-10">
-          <h2 class="text-3xl md:text-5xl font-bold text-white tracking-tight mb-4">
-            Want to Collaborate or Sponsor Us?
-          </h2>
-          <p class="text-blue-50 text-base md:text-lg max-w-xl mx-auto font-light mb-8">
-            We are always open to connecting with fellow FLL teams, mentors, and community supporters.
-          </p>
-          <a href="mailto:contact@alliedalgorithms.com" class="inline-flex items-center gap-3 px-8 py-4 bg-blue-700 text-white font-semibold text-sm tracking-wide rounded-xl hover:bg-blue-800 transition-all shadow-xl border border-white/20">
-            Get in Touch
-            <i class="fa-solid fa-arrow-right text-xs"></i>
-          </a>
-        </div>
-      </div>
-    </section>
-
+    <CtaBanner
+      title="Want to Collaborate or Sponsor Us?"
+      text="We are always open to connecting with fellow FLL teams, mentors, and community supporters."
+      label="Get in Touch"
+      href="/contact-us/"
+    />
   </div>
 </Layout>

@@ -1,47 +1,52 @@
 ---
-import { SEO } from "astro-seo";
 import "../styles/global.css";
-import Footer from "../components/footer.astro";
-import Header from '../components/navbar.astro';
+import Seo from "../components/Seo.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+import type { Crumb } from "../lib/site";
 
-const {
-  title = "Allied Algorithms | FLL 600757",
-  description = "A FIRST LEGO League team focused on open-source engineering."
-} = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: "website" | "article" | "profile";
+  noindex?: boolean;
+  breadcrumbs?: Crumb[];
+  schema?: Record<string, unknown>[];
+  /** Hide the global navbar/footer (full-screen tools). */
+  chromeless?: boolean;
+}
+
+const { chromeless = false, ...seo } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="icon" type="image/svg+xml" href="images/Allied-Algorithms_logo.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <Seo {...seo} />
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-
-    <SEO
-      title={title}
-      description={description}
-      canonical={Astro.url.toString()}
-      openGraph={{
-        basic: {
-          title: title,
-          type: "website",
-          image: "https://alliedalgos.org/og-image.jpg",
-        }
-      }}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
     />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
     <slot name="head" />
   </head>
-  <body class="bg-blue-900 text-white selection:bg-blue-500 selection:text-white antialiased">
-    <Header />
-    <slot />
-    <Footer />
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[10002] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-blue-900">Skip to content</a>
+    {!chromeless && <Navbar />}
+    <main id="main">
+      <slot />
+    </main>
+    {!chromeless && <Footer />}
   </body>
 </html>

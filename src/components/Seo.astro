@@ -1,0 +1,156 @@
+---
+/**
+ * All <head> SEO / AEO / AIO metadata lives here:
+ * meta tags, Open Graph, Twitter, canonical, robots and JSON-LD structured data.
+ */
+import { site, absoluteUrl, pageTitle, type Crumb } from "../lib/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: "website" | "article" | "profile";
+  noindex?: boolean;
+  breadcrumbs?: Crumb[];
+  /** Extra schema.org nodes merged into the page's @graph. */
+  schema?: Record<string, unknown>[];
+  /** ISO date strings, for articles / datePublished signals. */
+  modified?: string;
+}
+
+const {
+  title,
+  description = site.description,
+  image = site.images.og,
+  imageAlt = site.images.ogAlt,
+  type = "website",
+  noindex = false,
+  breadcrumbs = [],
+  schema = [],
+  modified,
+} = Astro.props;
+
+const fullTitle = pageTitle(title);
+const canonical = absoluteUrl(Astro.url.pathname);
+const imageUrl = absoluteUrl(image);
+const robots = noindex
+  ? "noindex, nofollow"
+  : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+
+const orgId = `${site.url}/#organization`;
+const siteId = `${site.url}/#website`;
+
+const organization = {
+  "@type": ["Organization", "SportsTeam"],
+  "@id": orgId,
+  name: site.name,
+  alternateName: [`FLL Team ${site.teamNumber}`, site.shortName, `Team ${site.teamNumber}`],
+  identifier: site.teamNumber,
+  url: site.url,
+  logo: { "@type": "ImageObject", url: absoluteUrl(site.images.logo) },
+  image: absoluteUrl(site.images.og),
+  description: site.description,
+  email: site.email,
+  foundingDate: String(site.foundingYear),
+  sport: "FIRST LEGO League",
+  slogan: site.tagline,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: site.location.city,
+    addressRegion: site.location.region,
+    addressCountry: site.location.country,
+  },
+  location: {
+    "@type": "Place",
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: site.location.latitude,
+      longitude: site.location.longitude,
+    },
+  },
+  sameAs: site.social.map((s) => s.href),
+  knowsAbout: site.keywords,
+};
+
+const website = {
+  "@type": "WebSite",
+  "@id": siteId,
+  url: site.url,
+  name: site.name,
+  description: site.description,
+  inLanguage: "en-US",
+  publisher: { "@id": orgId },
+};
+
+const webpage = {
+  "@type": type === "article" ? "Article" : "WebPage",
+  "@id": `${canonical}#webpage`,
+  url: canonical,
+  name: fullTitle,
+  description,
+  isPartOf: { "@id": siteId },
+  about: { "@id": orgId },
+  inLanguage: "en-US",
+  primaryImageOfPage: { "@type": "ImageObject", url: imageUrl },
+  ...(modified ? { dateModified: modified } : {}),
+  ...(type === "article" ? { headline: title ?? fullTitle, author: { "@id": orgId }, publisher: { "@id": orgId }, image: imageUrl } : {}),
+};
+
+const trail: Crumb[] = breadcrumbs.length ? [{ name: "Home", href: "/" }, ...breadcrumbs] : [];
+const breadcrumbList = trail.length
+  ? {
+      "@type": "BreadcrumbList",
+      "@id": `${canonical}#breadcrumb`,
+      itemListElement: trail.map((c, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: c.name,
+        item: absoluteUrl(c.href),
+      })),
+    }
+  : null;
+
+const graph = {
+  "@context": "https://schema.org",
+  "@graph": [organization, website, webpage, ...(breadcrumbList ? [breadcrumbList] : []), ...schema],
+};
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="keywords" content={site.keywords.join(", ")} />
+<meta name="author" content={site.name} />
+<meta name="robots" content={robots} />
+<meta name="googlebot" content={robots} />
+<meta name="theme-color" content={site.themeColor} />
+<link rel="canonical" href={canonical} />
+
+<!-- Local / geo signals -->
+<meta name="geo.region" content={`${site.location.country}-${site.location.region}`} />
+<meta name="geo.placename" content={site.location.city} />
+<meta name="geo.position" content={`${site.location.latitude};${site.location.longitude}`} />
+<meta name="ICBM" content={`${site.location.latitude}, ${site.location.longitude}`} />
+
+<!-- Open Graph -->
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content={site.locale} />
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:alt" content={imageAlt} />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={imageAlt} />
+
+<!-- Discovery for crawlers, answer engines and LLM agents -->
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="alternate" type="text/markdown" title="LLM-readable site summary" href="/llms.txt" />
+
+<script type="application/ld+json" set:html={JSON.stringify(graph)} />

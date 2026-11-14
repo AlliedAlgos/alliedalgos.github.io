@@ -1,0 +1,26 @@
+[
+  {
+    "q": "What is Allied Algorithms?",
+    "a": "Allied Algorithms is FIRST LEGO League (FLL) team 600757 based in Wilton, Connecticut. The team competes in FLL and publishes its robot designs and programming tools as open source."
+  },
+  {
+    "q": "Where is Allied Algorithms based?",
+    "a": "The team is based in Wilton, Connecticut, USA."
+  },
+  {
+    "q": "Are the Allied Algorithms robot designs free to use?",
+    "a": "Yes. Our robot designs, CAD files and build guides are open source and free for other FLL teams to download, build and adapt."
+  },
+  {
+    "q": "What is the AlliedGrid (AG) framework?",
+    "a": "AlliedGrid, also called AutoCorrection, is our open-source programming framework for SPIKE Prime that uses gyro integration and PID control to give accurate, repeatable robot movement in FLL."
+  },
+  {
+    "q": "Who is SingulTech Jr?",
+    "a": "SingulTech Jr is FLL team 56158. Allied Algorithms collaborates with them on shared engineering projects."
+  },
+  {
+    "q": "How can I contact the team?",
+    "a": "Use the contact form on alliedalgos.org/contact-us/ or email alliedalgos@robolyst.org."
+  }
+]

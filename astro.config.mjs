@@ -1,29 +1,41 @@
-import { defineConfig } from 'astro/config';
-import tailwindcss from '@tailwindcss/vite';
-import sitemap from '@astrojs/sitemap';
+import { defineConfig } from "astro/config";
+import tailwindcss from "@tailwindcss/vite";
+import sitemap from "@astrojs/sitemap";
+
+const site = "https://alliedalgos.org";
 
 export default defineConfig({
-  // 1. MUST be your custom domain for the sitemap to be valid
-  site: 'https://alliedalgos.org', 
-  
-  // 2. Helps Google treat alliedalgos.org/about and alliedalgos.org/about/ as one page
+  // Must be the custom domain so canonical URLs and the sitemap are valid.
+  site,
+  // Serve /about-us/ and /about-us as one canonical URL.
+  trailingSlash: "always",
+
+  // Unfinished tools: static HTML redirects (no JavaScript).
+  redirects: {
+    "/ag": "/under-construction/",
+    "/path": "/under-construction/",
+  },
 
   integrations: [
     sitemap({
-      // Filters out the 404 page so Google doesn't try to index it
-      filter: (page) => page !== 'https://alliedalgos.org/404/',
+      filter: (page) => !["/404/", "/ag/", "/path/", "/under-construction/"].includes(new URL(page).pathname),
       serialize(item) {
-        // High priority for your main landing page
-        if (item.url === 'https://alliedalgos.org/') {
+        const path = new URL(item.url).pathname;
+        item.lastmod = new Date().toISOString();
+        if (path === "/") {
           item.priority = 1.0;
-          item.changefreq = 'daily';
+          item.changefreq = "weekly";
+        } else if (["/robot/", "/projects/", "/seasons/"].includes(path)) {
+          item.priority = 0.9;
+          item.changefreq = "weekly";
+        } else {
+          item.priority = 0.7;
+          item.changefreq = "monthly";
         }
         return item;
       },
-    })
+    }),
   ],
 
-  vite: {
-    plugins: [tailwindcss()],
-  },
+  vite: { plugins: [tailwindcss()] },
 });

@@ -1,0 +1,61 @@
+---
+import Button from "./Button.astro";
+import DownloadGate from "./DownloadGate.astro";
+
+interface Props {
+  slug: string;
+  heading: string;
+  description: string;
+  cad_link?: string;
+  download_path?: string;
+  images: { src: string; alt: string }[];
+  /** e.g. "MK3" */
+  label: string;
+}
+
+const { slug, heading, description, cad_link, download_path, images, label } = Astro.props;
+const [main, ...rest] = images;
+---
+
+<article id={slug} class="group relative isolate flex min-h-[600px] w-full flex-col justify-end overflow-hidden rounded-2xl border border-white/25 bg-blue-950 shadow-xl transition-colors duration-500 hover:border-white/60 md:min-h-[75vh]">
+  {main && (
+    <div class="absolute inset-0 -z-10">
+      <img src={main.src} alt={main.alt} loading="lazy" class="h-full w-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-t from-blue-950 via-blue-950/60 to-transparent"></div>
+    </div>
+  )}
+
+  <div class="p-8 md:p-14">
+    <span class="eyebrow mb-3">{label} — Build Spec</span>
+    <h2 class="mb-8 max-w-4xl text-4xl font-bold uppercase leading-[0.95] tracking-tight text-white md:text-6xl">{heading}</h2>
+
+    <div class="grid grid-cols-1 items-end gap-10 md:grid-cols-2">
+      <div>
+        <p class="border-l-4 border-white/60 py-2 pl-6 text-base leading-relaxed text-blue-50 md:text-lg">{description}</p>
+        {rest.length > 0 && (
+          <ul class="mt-6 flex gap-3" aria-label={`More photos of ${heading}`}>
+            {rest.map((img) => (
+              <li>
+                <a href={img.src} target="_blank" rel="noopener" class="block h-16 w-16 overflow-hidden rounded-lg border border-white/30 transition hover:border-white">
+                  <img src={img.src} alt={img.alt} loading="lazy" class="h-full w-full object-cover" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div class="flex flex-col gap-3">
+        {download_path && (
+          <Button variant="light" icon="download" data-gate-open={slug}>Download Build Guide</Button>
+        )}
+        {cad_link && <Button href={cad_link} variant="ghost" icon="up-right-from-square">View CAD Files</Button>}
+        {!download_path && !cad_link && (
+          <p class="text-xs uppercase tracking-widest text-blue-100">Build guide coming soon</p>
+        )}
+      </div>
+    </div>
+  </div>
+
+  {download_path && <DownloadGate id={slug} subject={heading} file={download_path} />}
+</article>

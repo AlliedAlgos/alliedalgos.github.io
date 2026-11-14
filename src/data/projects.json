@@ -1,0 +1,36 @@
+[
+  {
+    "slug": "robot-designs",
+    "title": "Open-Source Robot Designs",
+    "kind": "Open Source",
+    "icon": "robot",
+    "summary": "Five generations of FLL base robots with CAD files and step-by-step build guides, free for any team to use.",
+    "href": "/robot/"
+  },
+  {
+    "slug": "alliedgrid",
+    "title": "AlliedGrid / AutoCorrection",
+    "kind": "Software",
+    "icon": "crosshairs",
+    "summary": "Open-source framework for millimeter-precise, globally consistent movement in FLL, built for SPIKE Prime.",
+    "href": "/under-construction/",
+    "status": "construction"
+  },
+  {
+    "slug": "alliedpath",
+    "title": "AlliedPath",
+    "kind": "Software",
+    "icon": "route",
+    "summary": "A browser-based path planning tool for FLL autonomous runs: map waypoints, measure distances in inches and preview the full run.",
+    "href": "/under-construction/",
+    "status": "construction"
+  },
+  {
+    "slug": "global-map",
+    "title": "Global Map",
+    "kind": "Data",
+    "icon": "globe",
+    "summary": "Interactive 3D globe of the venues, events and partners on our competition journey.",
+    "href": "/innovation/"
+  }
+]

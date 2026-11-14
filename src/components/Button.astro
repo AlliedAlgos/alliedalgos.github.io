@@ -1,0 +1,26 @@
+---
+/** Renders <a> when `href` is given, otherwise <button>. */
+interface Props {
+  href?: string;
+  variant?: "primary" | "ghost" | "light";
+  block?: boolean;
+  icon?: string;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { href, variant = "primary", block = false, icon, class: extra = "", ...rest } = Astro.props;
+const cls = ["btn", `btn-${variant}`, block && "btn-block", extra].filter(Boolean).join(" ");
+const external = href?.startsWith("http");
+---
+
+{href ? (
+  <a href={href} class={cls} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest}>
+    <slot />
+    {icon && <i class={`fa-solid fa-${icon} text-xs`} aria-hidden="true" />}
+  </a>
+) : (
+  <button class={cls} {...rest}>
+    <slot />
+    {icon && <i class={`fa-solid fa-${icon} text-xs`} aria-hidden="true" />}
+  </button>
+)}

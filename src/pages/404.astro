@@ -1,70 +1,26 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import Layout from "../layouts/Layout.astro";
+import Button from "../components/Button.astro";
 
-// SEO Strategy: We tell search engines NOT to index this page if they find it.
-const title = "404: Design Not Found | Allied Algorithms";
-const description = "Oops! You've reached uncharted territory. Let's get you back to Allied Algorithms' robot designs and FLL journey.";
+const links = [
+  { label: "Return home", href: "/" },
+  { label: "View our Seasons", href: "/seasons/" },
+  { label: "Robot Designs", href: "/robot/" },
+  { label: "All Projects", href: "/projects/" },
+];
 ---
 
-<Layout title={title} description={description}>
-  <main class="relative min-h-screen bg-zinc-950 font-sans text-white overflow-hidden selection:bg-white selection:text-black">
+<Layout title="404: Page Not Found" description="This page doesn't exist. Head back to Allied Algorithms' robot designs, projects and FLL journey." noindex>
+  <div class="page flex min-h-screen items-center justify-center">
+    <div class="page-grid"></div>
+    <p aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center text-[30vw] font-black text-white/10">404</p>
 
-    <div class="relative flex flex-col items-center justify-center min-h-[70vh] text-center z-20 px-4">
-      <h1 aria-hidden="true" class="absolute inset-0 flex items-center justify-center text-[25vw] md:text-[35vw] font-black text-white/[0.03] pointer-events-none select-none z-0">
-        404
-      </h1>
-
-      <div class="z-10">
-        <h2 class="text-3xl md:text-6xl font-medium tracking-tight">
-          You're in <span class="text-zinc-500">uncharted</span> design territory!
-        </h2>
-        <p class="mt-6 text-zinc-400 max-w-md mx-auto leading-relaxed">
-          Looks like you took a wrong turn. But don't worry, even the best creatives get lost sometimes!
-        </p>
-        
-        <div class="flex flex-col sm:flex-row gap-6 justify-center mt-8">
-            <a href="/" class="text-white underline underline-offset-8 hover:text-blue-400 transition-colors">
-                Return home
-            </a>
-            <a href="/seasons/" class="text-white underline underline-offset-8 hover:text-blue-400 transition-colors">
-                View our Seasons
-            </a>
-            <a href="/robot-designs/" class="text-white underline underline-offset-8 hover:text-blue-400 transition-colors">
-                Robot Library
-            </a>
-        </div>
+    <div class="container-narrow py-32 text-center">
+      <h1 class="display-title mb-6 !text-4xl md:!text-6xl">You're in <span class="muted">uncharted</span> design territory!</h1>
+      <p class="lede mx-auto mb-10 max-w-md">Looks like you took a wrong turn. Even the best engineers get lost sometimes.</p>
+      <div class="flex flex-wrap justify-center gap-4">
+        {links.map((l, i) => <Button href={l.href} variant={i === 0 ? "light" : "ghost"}>{l.label}</Button>)}
       </div>
     </div>
-
-    <div class="absolute bottom-0 w-full h-48 pointer-events-none" aria-hidden="true">
-      
-      <div class="absolute bottom-10 left-[5%] bg-white text-black px-4 py-1 text-[11px] font-mono tracking-wide -rotate-[65deg] origin-bottom-left whitespace-nowrap">
-        Create a lasting impact
-      </div>
-      <div class="absolute bottom-4 left-[12%] bg-white text-black px-4 py-1 text-[11px] font-mono tracking-wide -rotate-12 whitespace-nowrap border-r border-black/10">
-        Get to know our stories
-      </div>
-      <div class="absolute bottom-0 left-[25%] bg-white text-black px-8 py-3 text-sm font-mono tracking-wide border-x border-zinc-200 whitespace-nowrap">
-        Team behind the brackets
-      </div>
-      <div class="absolute bottom-0 left-[45%] bg-white text-black px-8 py-3 text-sm font-mono tracking-wide border-x border-zinc-200 rotate-180 whitespace-nowrap">
-        404 Page not found
-      </div>
-
-      <div class="absolute bottom-0 right-[5%] bg-white text-black px-8 py-3 text-sm font-mono tracking-wide border-x border-zinc-200 rotate-180 whitespace-nowrap">
-        Our narratives in design
-      </div>
-      <div class="absolute bottom-10 right-[10%] bg-white text-black px-4 py-1 text-[11px] font-mono tracking-wide whitespace-nowrap">
-        Where design takes shape
-      </div>
-
-      <div class="absolute bottom-8 right-[30%] bg-accent p-4 -rotate-45 hidden md:block">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-      </div>
-      <div class="absolute bottom-4 right-4 bg-accent p-4 rotate-[135deg]">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-      </div>
-    </div>
-
-  </main>
+  </div>
 </Layout>

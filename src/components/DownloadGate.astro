@@ -1,0 +1,98 @@
+---
+/**
+ * "Tell us who you are, then download" modal. Logs the request via /api/log-download
+ * (Cloudflare Function → Discord), then starts the download. Used for robot guides and the AG framework.
+ */
+import Button from "./Button.astro";
+
+interface Props {
+  /** Unique id; pair a trigger with `data-gate-open={id}`. */
+  id: string;
+  /** Shown in the Discord log, e.g. "Robot Design #2". */
+  subject: string;
+  /** File (or URL) to start downloading. */
+  file: string;
+  title?: string;
+  askEmail?: boolean;
+  submitLabel?: string;
+}
+const { id, subject, file, title = "Team Number", askEmail = false, submitLabel = "Confirm & Download" } = Astro.props;
+---
+
+<dialog id={`gate-${id}`} class="gate" aria-labelledby={`gate-${id}-title`}>
+  <div class="text-center">
+    <span class="eyebrow mb-4">Allied Algorithms // Archive Access</span>
+    <h3 id={`gate-${id}-title`} class="mb-2 text-3xl font-bold uppercase tracking-tight">{title}</h3>
+    <p class="mb-8 text-xs font-medium uppercase tracking-widest text-blue-200">Helps us keep track</p>
+
+    <form class="gate-form space-y-6 text-left" data-subject={subject} data-file={file}>
+      <div>
+        <label class="field-label" for={`gate-${id}-team`}>FLL Team Name / Number</label>
+        <input id={`gate-${id}-team`} type="text" name="team" required class="field-input" placeholder="e.g. 600757 Allied Algorithms" />
+      </div>
+      {askEmail && (
+        <div>
+          <label class="field-label" for={`gate-${id}-email`}>Contact Email</label>
+          <input id={`gate-${id}-email`} type="email" name="email" required class="field-input" placeholder="coach@team.com" />
+        </div>
+      )}
+      <div class="flex flex-col gap-3 pt-2">
+        <Button type="submit" block>{submitLabel}</Button>
+        <button type="button" data-gate-close class="w-full py-2 text-[10px] font-bold uppercase tracking-widest text-blue-200 transition-colors hover:text-white">Cancel</button>
+      </div>
+      <p class="gate-status min-h-4 text-center text-[10px] font-bold uppercase tracking-widest" role="status"></p>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  const gateFor = (id: string) => document.getElementById(`gate-${id}`) as HTMLDialogElement | null;
+
+  document.querySelectorAll<HTMLElement>("[data-gate-open]").forEach((btn) => {
+    btn.addEventListener("click", () => gateFor(btn.dataset.gateOpen!)?.showModal());
+  });
+
+  document.querySelectorAll<HTMLDialogElement>("dialog.gate").forEach((dialog) => {
+    dialog.querySelector("[data-gate-close]")?.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  });
+
+  document.querySelectorAll<HTMLFormElement>("form.gate-form").forEach((form) => {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      const status = form.querySelector<HTMLElement>(".gate-status")!;
+      const label = submit.textContent;
+      const data = new FormData(form);
+      const { subject, file } = form.dataset;
+
+      submit.textContent = "Verifying...";
+      submit.disabled = true;
+      status.textContent = "";
+
+      try {
+        // Logging is best-effort: never block the download if it fails.
+        await fetch("/api/log-download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subject, team: data.get("team"), email: data.get("email") }),
+        }).catch(() => {});
+
+        const a = document.createElement("a");
+        a.href = file!;
+        a.download = "";
+        a.rel = "noopener";
+        if (/^https?:/.test(file!)) a.target = "_blank";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        form.closest("dialog")!.close();
+        form.reset();
+      } finally {
+        submit.textContent = label;
+        submit.disabled = false;
+      }
+    });
+  });
+</script>

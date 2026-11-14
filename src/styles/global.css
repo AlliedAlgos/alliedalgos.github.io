@@ -1,26 +1,184 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   Design tokens — single source of truth for the whole site.
+   Change a value here and every page / component follows.
+   ========================================================================== */
 @theme {
+  --color-brand: #60a5fa;          /* page wallpaper */
+  --color-brand-deep: #1e3a8a;     /* dark blue text on light surfaces */
+  --color-accent: #38bdf8;
+  --color-ink: #09090b;
   --color-blue-500: #3b82f6;
   --color-zinc-950: #09090b;
-  --color-accent: #38bdf8;
-  /* Set JetBrains Mono as the primary font for the entire site */
+
   --font-sans: "JetBrains Mono", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --radius-card: 1.5rem;
+  --radius-panel: 2rem;
 }
 
 @layer base {
   html {
     @apply scroll-smooth font-sans antialiased;
-    /* Global site wallpaper background */
-    background-color: #60a5fa; /* Tailwind blue-400 */
+    background-color: var(--color-brand);
     background-image:
       radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.15) 0px, transparent 50%),
       radial-gradient(at 100% 100%, rgba(96, 165, 250, 0.2) 0px, transparent 50%);
-    color: #ffffff;
+    color: #fff;
+  }
+
+  body {
+    @apply bg-brand text-white selection:bg-blue-500 selection:text-white;
+  }
+
+  :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
   }
 }
 
+/* ==========================================================================
+   Components — reusable building blocks shared by every page.
+   ========================================================================== */
+@layer components {
+  /* Page shell ----------------------------------------------------------- */
+  .page {
+    @apply relative min-h-screen overflow-hidden font-mono text-white;
+  }
+  .page-grid {
+    @apply bg-blueprint-grid pointer-events-none absolute inset-0 z-0 opacity-10;
+  }
+  .container-page {
+    @apply relative z-10 mx-auto w-full max-w-7xl px-6;
+  }
+  .container-narrow {
+    @apply relative z-10 mx-auto w-full max-w-5xl px-6;
+  }
+
+  /* Typography ----------------------------------------------------------- */
+  .eyebrow {
+    @apply block text-xs font-semibold uppercase tracking-widest text-blue-100;
+  }
+  .eyebrow-dark {
+    @apply block text-xs font-bold uppercase tracking-widest text-blue-900;
+  }
+  .display-title {
+    @apply text-5xl font-black italic uppercase leading-[0.9] tracking-tighter text-white drop-shadow-md md:text-7xl;
+  }
+  .display-title-xl {
+    @apply text-6xl font-black italic uppercase leading-[0.85] tracking-tighter text-white drop-shadow-md md:text-8xl;
+  }
+  .display-title .muted,
+  .display-title-xl .muted {
+    @apply text-blue-100/70;
+  }
+  .lede {
+    @apply text-base font-light leading-relaxed text-blue-50 md:text-lg;
+  }
+  .section-title {
+    @apply text-3xl font-bold tracking-tight text-white md:text-4xl;
+  }
+  .prose-body {
+    @apply text-sm font-light leading-relaxed text-blue-50;
+  }
+
+  /* Surfaces ------------------------------------------------------------- */
+  .card {
+    @apply relative rounded-3xl border border-white/25 bg-blue-900/50 p-6 shadow-2xl backdrop-blur-md transition-colors md:p-8;
+  }
+  .card-light {
+    @apply relative rounded-3xl border border-white/20 bg-blue-600/40 p-6 shadow-xl backdrop-blur-md transition-all duration-300;
+  }
+  .card-interactive:hover {
+    @apply border-white/50;
+  }
+  /* Blueprint corner ticks (replaces the hand-written <span> pairs) */
+  .corners::before,
+  .corners::after {
+    content: "";
+    @apply pointer-events-none absolute h-4 w-4 border-white/40;
+  }
+  .corners::before {
+    @apply -left-px -top-px border-l border-t;
+  }
+  .corners::after {
+    @apply -bottom-px -right-px border-b border-r;
+  }
+
+  .chip {
+    @apply inline-block rounded-full border border-white/10 bg-blue-700/60 px-3 py-1 text-xs font-bold uppercase tracking-widest text-blue-100;
+  }
+
+  /* Buttons -------------------------------------------------------------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-3 rounded-xl border border-white/20 px-6 py-3 text-xs font-semibold uppercase tracking-widest text-white shadow-xl transition-all active:scale-95 disabled:opacity-60 sm:px-8 sm:py-4;
+  }
+  .btn-primary {
+    @apply bg-blue-700 hover:bg-blue-800;
+  }
+  .btn-ghost {
+    @apply bg-white/10 hover:bg-white/20;
+  }
+  .btn-light {
+    @apply border-transparent bg-white text-blue-900 hover:bg-blue-100;
+  }
+  .btn-block {
+    @apply w-full;
+  }
+  .icon-btn {
+    @apply flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition-all duration-200 hover:scale-105 hover:border-white/50 hover:bg-white/20;
+  }
+
+  /* Forms ---------------------------------------------------------------- */
+  .field-label {
+    @apply mb-2 block text-[10px] font-semibold uppercase tracking-widest text-blue-100;
+  }
+  .field-input {
+    @apply w-full rounded-xl border border-white/20 bg-blue-950/60 px-5 py-4 text-white outline-none transition-all placeholder:text-blue-300/50 focus:border-white/60 focus:ring-2 focus:ring-white/20;
+  }
+
+  /* Navigation ----------------------------------------------------------- */
+  .nav-pill {
+    @apply pointer-events-auto w-[94%] max-w-6xl rounded-full border border-white/15 bg-blue-950/70 px-4 shadow-2xl backdrop-blur-2xl transition-all duration-500 sm:px-6;
+  }
+  .nav-pill.is-compact {
+    @apply w-fit bg-blue-950/90 px-5;
+  }
+  .nav-link {
+    @apply rounded-full px-4 py-2 text-sm font-medium text-blue-100 transition-all hover:bg-white/10 hover:text-white;
+  }
+  .nav-link[aria-current="page"] {
+    @apply bg-white/10 text-white;
+  }
+  #mobileMenu {
+    clip-path: circle(0% at 90% 5%);
+    transition: clip-path 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    pointer-events: none;
+    visibility: hidden;
+  }
+  #mobileMenu.is-open {
+    clip-path: circle(150% at 90% 5%);
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  /* Breadcrumbs ---------------------------------------------------------- */
+  .crumbs {
+    @apply flex flex-wrap items-center gap-2.5 text-xs uppercase tracking-widest text-blue-100;
+  }
+  .crumbs a {
+    @apply transition-colors hover:text-white;
+  }
+  .crumbs [aria-current] {
+    @apply font-semibold text-white;
+  }
+}
+
+/* ==========================================================================
+   Utilities & effects
+   ========================================================================== */
 @layer utilities {
   .fade-up {
     opacity: 0;
@@ -28,28 +186,56 @@
     transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
                 transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
-
   .fade-up.visible {
     opacity: 1;
     transform: translateY(0);
   }
-
-  /* Variations for cards using blue wallpaper tones */
-  .bg-card-blue {
-    background-color: rgba(30, 64, 175, 0.4); /* Blue-800 translucent tint */
-    backdrop-filter: blur(12px);
+  @media (prefers-reduced-motion: reduce) {
+    .fade-up { opacity: 1; transform: none; transition: none; }
   }
 
+  .bg-card-blue {
+    background-color: rgba(30, 64, 175, 0.4);
+    backdrop-filter: blur(12px);
+  }
   .bg-card-blueprint {
-    background-color: rgba(29, 78, 216, 0.25); /* Blue-700 translucent tint */
+    background-color: rgba(29, 78, 216, 0.25);
     backdrop-filter: blur(16px);
   }
 
-  /* Faint engineering-grid texture. Reference for a "spec sheet" feel — use sparingly, not on every section. */
-  .bg-blueprint-grid {
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-    background-size: 44px 44px;
+}
+
+/* Faint engineering-grid texture — use sparingly. */
+@utility bg-blueprint-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Modal dialogs (DownloadGate) */
+@layer components {
+  dialog.gate {
+    @apply fixed inset-0 m-auto w-[90%] max-w-md overflow-hidden rounded-2xl border-2 border-white/25 bg-blue-950 p-10 text-white shadow-[0_0_80px_rgba(0,0,0,0.6)] outline-none;
   }
+  dialog.gate::backdrop {
+    background: rgba(8, 20, 60, 0.85);
+    backdrop-filter: blur(12px);
+  }
+  dialog.gate[open] {
+    animation: gate-in 0.3s ease-out forwards;
+  }
+  @keyframes gate-in {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+}
+:root:has(dialog[open]) {
+  overflow: hidden;
 }

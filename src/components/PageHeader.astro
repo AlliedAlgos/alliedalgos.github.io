@@ -1,0 +1,23 @@
+---
+/** Standard page hero: eyebrow, big two-tone title, optional lede. */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  /** Muted second half of the title. */
+  accent?: string;
+  lede?: string;
+  size?: "md" | "xl";
+  align?: "center" | "left";
+}
+const { eyebrow, title, accent, lede, size = "md", align = "center" } = Astro.props;
+const titleClass = size === "xl" ? "display-title-xl" : "display-title";
+---
+
+<header class={`container-narrow pt-32 pb-16 ${align === "center" ? "text-center" : ""}`}>
+  {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+  <h1 class={`${titleClass} mb-6`}>
+    {title}{accent && <><br /><span class="muted">{accent}</span></>}
+  </h1>
+  {lede && <p class={`lede max-w-2xl ${align === "center" ? "mx-auto" : ""}`}>{lede}</p>}
+  <slot />
+</header>

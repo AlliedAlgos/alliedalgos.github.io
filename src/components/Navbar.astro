@@ -1,0 +1,167 @@
+---
+import { site, projects, projectHref } from "../lib/site";
+
+const current = Astro.url.pathname;
+const isActive = (href: string) => current === href || (href !== "/" && current.startsWith(href));
+---
+
+<header id="navWrapper" class="pointer-events-none fixed inset-x-0 top-4 z-[9999] flex justify-center transition-all duration-500">
+  <div id="navContainer" class="nav-pill">
+    <div class="flex h-14 items-center justify-between">
+      <a href="/" class="group z-[10001] flex shrink-0 items-center gap-3" aria-label={`${site.name} home`}>
+        <img class="h-8 w-8 transition-transform duration-300 group-hover:scale-110" src={site.images.logo} alt="" width="32" height="32" />
+        <span id="brandName" class="flex items-baseline gap-2 overflow-hidden whitespace-nowrap text-lg font-bold text-white transition-all duration-500">
+          {site.name}
+          <span class="font-mono text-[10px] font-medium text-white/80">{site.teamNumber}</span>
+        </span>
+      </a>
+
+      <button
+        id="mobileMenuBtn"
+        aria-label="Toggle menu"
+        aria-expanded="false"
+        aria-controls="mobileMenu"
+        class="z-[10001] flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full border border-white/10 bg-white/5 p-2 transition-colors hover:bg-white/10 md:hidden"
+      >
+        <span id="ham1" class="h-0.5 w-5 origin-center rounded-full bg-white transition-all duration-300"></span>
+        <span id="ham2" class="h-0.5 w-5 rounded-full bg-white transition-all duration-300"></span>
+        <span id="ham3" class="h-0.5 w-3.5 origin-center rounded-full bg-white transition-all duration-300"></span>
+      </button>
+
+      <nav aria-label="Primary" class="hidden md:block">
+        <ul class="flex shrink-0 items-center gap-1">
+          {site.nav.map((item) =>
+            item.menu ? (
+              <li class="relative" id="projectsMenuItem">
+                <a href={item.href} id="projectsBtn" aria-haspopup="true" aria-current={isActive(item.href) ? "page" : undefined} class="nav-link flex items-center gap-1.5">
+                  {item.label}
+                  <i id="projectsChevron" class="fa-solid fa-chevron-down text-[9px] opacity-60 transition-transform duration-300" aria-hidden="true"></i>
+                </a>
+              </li>
+            ) : (
+              <li>
+                <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined} class="nav-link">{item.label}</a>
+              </li>
+            ),
+          )}
+          <li class="ml-2">
+            <a href={site.cta.href} class="rounded-full bg-blue-600 px-5 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-white shadow-lg shadow-blue-600/20 transition-all hover:bg-blue-500 active:scale-95">
+              {site.cta.label}
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<!-- Projects dropdown -->
+<div id="projectDropdown" class="invisible fixed z-[9998] translate-y-2 overflow-hidden rounded-3xl border border-white/15 bg-blue-950/95 opacity-0 shadow-2xl backdrop-blur-3xl transition-all duration-300 corners">
+  <div class="p-4 sm:p-6">
+    <p class="mb-3 px-2 font-mono text-[10px] uppercase tracking-widest text-blue-200">// Projects</p>
+    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      {projects.map((p) => {
+        const building = p.status === "construction";
+        return (
+        <a href={projectHref(p)} class="group flex items-start gap-3.5 rounded-2xl border border-transparent p-3.5 transition-all hover:border-white/10 hover:bg-white/5">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 transition-colors group-hover:bg-white/20">
+            <i class={`fa-solid fa-${p.icon} text-xs text-white`} aria-hidden="true"></i>
+          </div>
+          <div>
+            <div class="mb-0.5 text-sm font-semibold text-white">{p.title}</div>
+            <p class="text-xs leading-relaxed text-blue-200">{building ? "Under construction" : p.summary}</p>
+          </div>
+        </a>
+        );
+      })}
+    </div>
+  </div>
+</div>
+
+<!-- Mobile menu -->
+<div id="mobileMenu" class="fixed inset-2 z-[10000] flex flex-col overflow-y-auto rounded-[2.5rem] border border-white/15 bg-blue-950/98 p-8 pt-28 shadow-2xl backdrop-blur-3xl md:hidden">
+  <nav aria-label="Mobile" class="my-auto flex flex-col gap-6 text-center">
+    {site.nav.map((item, i) => (
+      <a href={item.href} class="group flex items-center justify-center gap-3 text-3xl font-bold tracking-tight text-white transition-colors hover:text-blue-300">
+        <span class="font-mono text-xs text-blue-300 transition-colors group-hover:text-white">{String(i + 1).padStart(2, "0")}</span>{item.label}
+      </a>
+    ))}
+    <div class="mx-auto my-2 h-px w-24 bg-white/10"></div>
+    <a href={site.cta.href} class="rounded-full bg-blue-600 py-4 font-mono text-sm font-semibold uppercase tracking-widest text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500">
+      {site.cta.label}
+    </a>
+  </nav>
+</div>
+
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const navWrapper = $("navWrapper");
+  const navContainer = $("navContainer");
+  const brandName = $("brandName");
+  const mobileMenuBtn = $("mobileMenuBtn");
+  const mobileMenu = $("mobileMenu");
+  const projectsMenuItem = $("projectsMenuItem");
+  const projectsChevron = $("projectsChevron");
+  const projectDropdown = $("projectDropdown");
+  const [ham1, ham2, ham3] = ["ham1", "ham2", "ham3"].map((id) => $(id));
+
+  let menuOpen = false;
+  let dropTimer: number | undefined;
+
+  function positionDropdown() {
+    const r = navContainer.getBoundingClientRect();
+    projectDropdown.style.top = r.bottom + 10 + "px";
+    projectDropdown.style.left = r.left + "px";
+    projectDropdown.style.width = r.width + "px";
+  }
+  const dropdownOpen = () => !projectDropdown.classList.contains("invisible");
+
+  function openDropdown() {
+    clearTimeout(dropTimer);
+    positionDropdown();
+    projectDropdown.classList.remove("opacity-0", "invisible", "translate-y-2");
+    projectsChevron.style.transform = "rotate(180deg)";
+  }
+  function closeDropdown(delay = 150) {
+    dropTimer = window.setTimeout(() => {
+      projectDropdown.classList.add("opacity-0", "invisible", "translate-y-2");
+      projectsChevron.style.transform = "";
+    }, delay);
+  }
+
+  projectsMenuItem?.addEventListener("mouseenter", openDropdown);
+  projectsMenuItem?.addEventListener("mouseleave", () => closeDropdown());
+  projectsMenuItem?.addEventListener("focusin", openDropdown);
+  projectDropdown.addEventListener("mouseenter", () => clearTimeout(dropTimer));
+  projectDropdown.addEventListener("mouseleave", () => closeDropdown());
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeDropdown(0);
+      if (menuOpen) mobileMenuBtn.click();
+    }
+  });
+
+  mobileMenuBtn.addEventListener("click", () => {
+    menuOpen = !menuOpen;
+    mobileMenu.classList.toggle("is-open", menuOpen);
+    mobileMenuBtn.setAttribute("aria-expanded", String(menuOpen));
+    ham1.style.transform = menuOpen ? "rotate(45deg) translate(4px, 4px)" : "";
+    ham2.style.opacity = menuOpen ? "0" : "1";
+    ham3.style.transform = menuOpen ? "rotate(-45deg) translate(4px, -4px)" : "";
+    ham3.style.width = menuOpen ? "20px" : "14px";
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+  });
+
+  function applyNavState() {
+    const compact = window.scrollY > 20 && window.innerWidth >= 768;
+    navWrapper.style.top = compact ? "12px" : "16px";
+    navContainer.classList.toggle("is-compact", compact);
+    brandName.classList.toggle("max-w-0", compact);
+    brandName.classList.toggle("opacity-0", compact);
+    if (dropdownOpen()) positionDropdown();
+  }
+
+  window.addEventListener("scroll", applyNavState, { passive: true });
+  window.addEventListener("resize", applyNavState);
+  applyNavState();
+</script>

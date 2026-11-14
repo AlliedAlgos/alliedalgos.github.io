@@ -1,0 +1,85 @@
+[
+  {
+    "slug": "mk1",
+    "heading": "Robot Design #1",
+    "description": "Our first open-source chassis designed for maximum stability and modularity. Built for FLL competition tables.",
+    "cad_link": "https://www.bricklink.com/v3/studio/design.page?idModel=694818",
+    "download_path": "/images/robot/mk1/basebot-1.pdf",
+    "images": [
+      {
+        "src": "/images/robot/mk1/1.jpg",
+        "alt": "MK1 front view"
+      },
+      {
+        "src": "/images/robot/mk1/2.jpg",
+        "alt": "MK1 side view"
+      }
+    ]
+  },
+  {
+    "slug": "mk2",
+    "heading": "Robot Design #2",
+    "description": "Refined and faster than MK1. Features a lower center of gravity and improved attachment mounting system.",
+    "cad_link": "https://www.bricklink.com/v3/studio/design.page?idModel=694816",
+    "download_path": "/images/robot/mk2/basebot2.pdf",
+    "images": [
+      {
+        "src": "/images/robot/mk2/1.jpg",
+        "alt": "MK2 front view"
+      },
+      {
+        "src": "/images/robot/mk2/2.jpg",
+        "alt": "MK2 side view"
+      },
+      {
+        "src": "/images/robot/mk2/3.jpg",
+        "alt": "MK2 sid view"
+      },
+      {
+        "src": "/images/robot/mk2/4.jpg",
+        "alt": "MK2 back view"
+      }
+    ]
+  },
+  {
+    "slug": "mk3",
+    "heading": "Robot Design #3",
+    "description": "Refined and faster than MK1. Features a lower center of gravity and improved attachment mounting system.",
+    "cad_link": "https://www.bricklink.com/v3/studio/design.page?idModel=75540",
+    "download_path": "/images/robot/mk3/Basebot3.pdf",
+    "images": [
+      {
+        "src": "/images/robot/mk3/1.jpg",
+        "alt": "MK3 side view"
+      }
+    ]
+  },
+  {
+    "slug": "mk4",
+    "heading": "Robot Design #4",
+    "description": "Refined and faster than MK1. Features a lower center of gravity and improved attachment mounting system.",
+    "cad_link": "https://www.bricklink.com/v3/studio/design.page?idModel=755398",
+    "download_path": "/images/robot/mk4/basebot4-1.pdf",
+    "images": [
+      {
+        "src": "/images/robot/mk4/4.jpg",
+        "alt": "MK4 front view"
+      }
+    ]
+  },
+  {
+    "slug": "mk5",
+    "heading": "Robot Design #5",
+    "description": "Refined and faster than MK1. Features a lower center of gravity and improved attachment mounting system.",
+    "images": [
+      {
+        "src": "/images/robot/mk5/2.jpg",
+        "alt": "MK5 side view"
+      },
+      {
+        "src": "/images/robot/mk5/1.jpg",
+        "alt": "MK5 front view"
+      }
+    ]
+  }
+]

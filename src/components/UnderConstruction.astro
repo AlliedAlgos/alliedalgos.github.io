@@ -1,0 +1,13 @@
+---
+import PageHeader from "./PageHeader.astro";
+import Button from "./Button.astro";
+interface Props { name: string }
+const { name } = Astro.props;
+---
+
+<div class="page flex min-h-screen items-center justify-center">
+  <div class="page-grid"></div>
+  <PageHeader eyebrow={name} title="Under" accent="Construction." size="xl">
+    <div class="mt-8"><Button href="/projects/" variant="light" icon="arrow-right">Back to projects</Button></div>
+  </PageHeader>
+</div>

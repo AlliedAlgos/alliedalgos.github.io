@@ -1,143 +1,72 @@
 ---
-import Layout from '../../layouts/Layout.astro';
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import locations from "../../data/locations.json";
+import { site } from "../../lib/site";
 
-const title = "Global Telemetry | Allied Algorithms";
-const description = "Interactive 3D globe displaying our team locations, partner venues, and event stops loaded from data.json.";
+const title = "Global Map | Our Venues & Events";
+const description = `Interactive 3D globe of the venues, events and partners on the ${site.name} (FLL ${site.teamNumber}) competition journey.`;
 ---
 
-<Layout title={title} description={description}>
-    <!-- Load MapLibre GL CSS and JS CDN -->
-    <head>
-        <link href="https://unpkg.com/maplibre-gl@5.0.0/dist/maplibre-gl.css" rel="stylesheet" />
-        <script src="https://unpkg.com/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
-    </head>
+<Layout title={title} description={description} breadcrumbs={[{ name: "Projects", href: "/projects/" }, { name: "Global Map", href: "/innovation/" }]}>
+  <div class="page">
+    <div class="page-grid"></div>
+    <PageHeader eyebrow={`Telemetry · Team ${site.teamNumber}`} title="Global" accent="Map." lede="Interactive 3D globe plotting our venues and events." />
 
-    <main class="font-mono relative min-h-screen overflow-hidden bg-[#60a5fa] text-white">
-
-        <!-- Blueprint Grid Background Texture -->
-        <div class="absolute inset-0 bg-blueprint-grid opacity-10 pointer-events-none z-0"></div>
-
-        <!-- Top Fixed Header -->
-        <section class="relative pt-32 pb-12 overflow-hidden z-10 text-center">
-            <div class="max-w-4xl mx-auto px-6">
-                <p class="font-mono text-xs uppercase tracking-widest text-blue-100 mb-2 font-semibold">Telemetry &middot; Team 600757</p>
-                <h1 class="text-5xl md:text-7xl font-black tracking-tighter italic text-white uppercase drop-shadow-md">
-                    Global <span class="text-blue-100/70">Map.</span>
-                </h1>
-                <p class="text-blue-50 text-sm md:text-base max-w-xl mx-auto font-light mt-4">
-                    Interactive 3D globe plotting our venues and event data dynamically parsed from <code class="bg-blue-950/60 px-2 py-0.5 rounded text-xs text-blue-200">data.json</code>.
-                </p>
-            </div>
-        </section>
-
-        <!-- Map Container Section -->
-        <section class="max-w-6xl mx-auto px-6 pb-28 relative z-10">
-            <div class="relative bg-blue-900/50 border border-white/25 rounded-3xl p-4 md:p-6 backdrop-blur-md shadow-2xl overflow-hidden">
-                <!-- Blueprint corner accents -->
-                <span class="absolute -top-px -left-px w-4 h-4 border-t border-l border-white/40 z-20"></span>
-                <span class="absolute -bottom-px -right-px w-4 h-4 border-b border-r border-white/40 z-20"></span>
-
-                <!-- Map Element -->
-                <div id="map" class="w-full h-[600px] rounded-2xl overflow-hidden border border-white/15 shadow-inner"></div>
-            </div>
-        </section>
-
-    </main>
-
-    <script is:inline>
-        // Initialize MapLibre Map instance
-        const map = new maplibregl.Map({
-            container: 'map',
-            style: 'https://demotiles.maplibre.org/style.json',
-            center: [-73.4082, 41.1866], // Default center (Wilton, CT)
-            zoom: 2,
-            maxPitch: 85
-        });
-
-        // Upgrade map projection to 3D Globe once style loads
-        map.on('style.load', () => {
-            map.setProjection({ type: 'globe' });
-
-            // Add navigation zoom controls
-            map.addControl(new maplibregl.NavigationControl(), 'top-right');
-
-            // Fetch point data from data.json
-            fetch('./data.json')
-                .then(response => response.json())
-                .then(data => {
-                    // Support standard GeoJSON FeatureCollection or an array of coordinates
-                    let geojson;
-                    if (data.type === 'FeatureCollection') {
-                        geojson = data;
-                    } else if (Array.isArray(data)) {
-                        geojson = {
-                            type: 'FeatureCollection',
-                            features: data.map(item => ({
-                                type: 'Feature',
-                                geometry: {
-                                    type: 'Point',
-                                    coordinates: [item.longitude || item.lng || 0, item.latitude || item.lat || 0]
-                                },
-                                properties: item
-                            }))
-                        };
-                    } else {
-                        geojson = data;
-                    }
-
-                    // Add data source to map
-                    map.addSource('team-locations', {
-                        type: 'geojson',
-                        data: geojson
-                    });
-
-                    // Add styled marker circles layer
-                    map.addLayer({
-                        id: 'locations-layer',
-                        type: 'circle',
-                        source: 'team-locations',
-                        paint: {
-                            'circle-radius': 8,
-                            'circle-color': '#ffffff',
-                            'circle-stroke-width': 3,
-                            'circle-stroke-color': '#1e3a8a'
-                        }
-                    });
-
-                    // Add popup interaction on click
-                    map.on('click', 'locations-layer', (e) => {
-                        const coordinates = e.features[0].geometry.coordinates.slice();
-                        const props = e.features[0].properties;
-
-                        const title = props.title || props.name || props.theme || 'Location Node';
-                        const desc = props.description || props.tagline || 'Team 600757 checkpoint coordinate.';
-
-                        while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
-                            coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
-                        }
-
-                        new maplibregl.Popup({ offset: 15 })
-                            .setLngLat(coordinates)
-                            .setHTML(`
-                                <div style="font-family: monospace; color: #1e3a8a; padding: 6px;">
-                                    <strong style="font-size: 13px; text-transform: uppercase; display: block; margin-bottom: 3px;">${title}</strong>
-                                    <span style="font-size: 11px; color: #475569;">${desc}</span>
-                                </div>
-                            `)
-                            .addTo(map);
-                    });
-
-                    // Change cursor on hover over points
-                    map.on('mouseenter', 'locations-layer', () => {
-                        map.getCanvas().style.cursor = 'pointer';
-                    });
-                    map.on('mouseleave', 'locations-layer', () => {
-                        map.getCanvas().style.cursor = '';
-                    });
-                })
-                .catch(error => {
-                    console.error('Failed to load telemetry dataset from data.json:', error);
-                });
-        });
-    </script>
+    <section class="container-page pb-28" aria-label="Map of team venues">
+      <div class="card corners !p-4 md:!p-6">
+        <div id="map" class="h-[600px] w-full overflow-hidden rounded-2xl border border-white/15 shadow-inner" role="application" aria-label="Interactive globe"></div>
+      </div>
+      <ul class="sr-only">
+        {locations.features.map((f) => <li>{f.properties.title}: {f.properties.description}</li>)}
+      </ul>
+    </section>
+  </div>
 </Layout>
+
+<script type="application/json" id="locations-data" set:html={JSON.stringify({ locations, center: [site.location.longitude, site.location.latitude] })} />
+
+<script>
+  import * as maplibregl from "maplibre-gl";
+  import "maplibre-gl/dist/maplibre-gl.css";
+
+  const { locations, center } = JSON.parse(document.getElementById("locations-data")!.textContent!);
+
+  const map = new maplibregl.Map({
+    container: "map",
+    style: "https://demotiles.maplibre.org/style.json",
+    center,
+    zoom: 2,
+    maxPitch: 85,
+  });
+
+  const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  map.on("style.load", () => {
+    map.setProjection({ type: "globe" });
+    map.addControl(new maplibregl.NavigationControl(), "top-right");
+
+    map.addSource("team-locations", { type: "geojson", data: locations });
+    map.addLayer({
+      id: "locations-layer",
+      type: "circle",
+      source: "team-locations",
+      paint: { "circle-radius": 8, "circle-color": "#ffffff", "circle-stroke-width": 3, "circle-stroke-color": "#1e3a8a" },
+    });
+
+    map.on("click", "locations-layer", (e) => {
+      const feature = e.features?.[0];
+      if (!feature || feature.geometry.type !== "Point") return;
+      const coords = [...feature.geometry.coordinates] as [number, number];
+      const { title, description } = feature.properties as Record<string, string>;
+      while (Math.abs(e.lngLat.lng - coords[0]) > 180) coords[0] += e.lngLat.lng > coords[0] ? 360 : -360;
+
+      new maplibregl.Popup({ offset: 15 })
+        .setLngLat(coords)
+        .setHTML(`<div style="font-family:monospace;color:#1e3a8a;padding:6px"><strong style="font-size:13px;text-transform:uppercase;display:block;margin-bottom:3px">${esc(title)}</strong><span style="font-size:11px;color:#475569">${esc(description)}</span></div>`)
+        .addTo(map);
+    });
+    map.on("mouseenter", "locations-layer", () => (map.getCanvas().style.cursor = "pointer"));
+    map.on("mouseleave", "locations-layer", () => (map.getCanvas().style.cursor = ""));
+  });
+</script>
