@@ -3,6 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import Button from "../../components/Button.astro";
 import { site, seasonsChronological } from "../../lib/site";
+import current from "../../data/current-season.json";
 
 export function getStaticPaths() {
   return seasonsChronological.map((season, i) => ({
@@ -96,6 +97,21 @@ const crumbs = [{ name: "Seasons", href: "/seasons/" }, { name: `${season.theme}
           )}
         </aside>
       </div>
+
+      {season.is_current && (
+        <section id="innovation" class="mb-20 scroll-mt-28 space-y-6">
+          <h2 class="section-title">Innovation Project</h2>
+          {[["The Problem", current.innovation.problem], ["Our Solution", current.innovation.solution], ["Who We Shared It With", current.innovation.shared_with]].map(([h, text]) => (
+            <div class="card-light"><h3 class="mb-2 font-bold">{h}</h3><p class="prose-body whitespace-pre-line !text-base">{text}</p></div>
+          ))}
+          <h2 class="section-title pt-8">Season Impact</h2>
+          <div class="card-light">
+            <h3 class="mb-2 text-xl font-bold">{current.impact.partner}</h3>
+            <p class="prose-body !text-base">{current.impact.description}</p>
+            <p class="mt-4 font-bold">{current.impact.hours} hours &middot; {current.impact.experts} experts</p>
+          </div>
+        </section>
+      )}
 
       {timeline.length > 0 && (
         <section class="mb-20" aria-labelledby="timeline">

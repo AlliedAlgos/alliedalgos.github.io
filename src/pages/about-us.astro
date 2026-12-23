@@ -10,9 +10,9 @@ const description = `Meet the members, coaches and mentors behind ${site.name}, 
 
 const byRole = (...roles: string[]) => members.filter((m) => roles.includes(m.role.toLowerCase()));
 const sections = [
-  { eyebrow: "The Roster", title: "Team Members", people: members.filter((m) => !["coach", "mentor"].includes(m.role.toLowerCase())), cols: "sm:grid-cols-2 lg:grid-cols-3" },
   { eyebrow: "Leadership", title: "Coaches", people: byRole("coach"), cols: "sm:grid-cols-2 lg:grid-cols-3" },
   { eyebrow: "Guidance", title: "Mentors", people: byRole("mentor"), cols: "sm:grid-cols-2 lg:grid-cols-3" },
+  { eyebrow: "The Roster", title: "Team Members", people: members.filter((m) => !["coach", "mentor"].includes(m.role.toLowerCase())), cols: "sm:grid-cols-2 lg:grid-cols-3" },
 ].filter((s) => s.people.length > 0);
 
 const personSchema = members.map((m) => ({

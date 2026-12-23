@@ -19,7 +19,13 @@ const description = `Projects by ${site.name} (FLL ${site.teamNumber}): open-sou
     <div class="page-grid"></div>
     <PageHeader title="Allied" accent="Work." size="xl" />
 
-    <section class="container-page" aria-label="Projects">
+    <section class="container-page mb-16">
+      <h2 class="section-title mb-8">This Season</h2>
+      <a href="/seasons/2026/#innovation" class="card-light block max-w-2xl"><h3 class="text-xl font-bold text-white">Bioglow Innovation Project</h3></a>
+    </section>
+
+    <section class="container-page" aria-labelledby="past">
+      <h2 id="past" class="section-title mb-8">Past Projects</h2>
       <ul class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((p) => <li><ProjectCard {...p} /></li>)}
       </ul>
