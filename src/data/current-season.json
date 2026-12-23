@@ -1,0 +1,18 @@
+{
+  "game": {
+    "best_score": 465,
+    "missions_completed": 6,
+    "events_attended": 0
+  },
+  "impact": {
+    "partner": "Wilton Land Trust",
+    "description": "Created designs to inform about the invasive Multiflora Rose plant location while temporarily preventing growth and spreading of seeds. Then, we met with experts on invasive species to get feedback about our designs.",
+    "hours": 5,
+    "experts": 4
+  },
+  "innovation": {
+    "problem": "Healthy ecosystems strained by the invasive Multiflora Rose growing large in size to intake more nutrients than other plants. This causes healthy plants to start being deprived of nutrients eventually being malnourished. Also, the Multiflora Rose continues to grow and spread across the ecosystem, leading to nutrient depletion.",
+    "solution": "AI plant scanner App (building off github.com/plantnet) → Detects Multiflora Rose (ViT trained)\n→ Prompt A. Shows Allied Algorithms rover specialized for multiflora (+ other invasive plants)\n→ Prompt B. Asks permission to put Multiflora Rose location on map (on a time frame, updating environmental groups + showing map)\nMobility: Map + Trigger Notification\nTool: Specialized Rover\nEngineering Technology: Plant Identifier\nSpecialist: Email/Notification to Team and Experts.",
+    "shared_with": "Met with Mrs. Marlen Clark of Wilton Land Trust and Mrs. Lisa Brodlie from the CT Invasive Plant Working Group. We discussed previous ideas of disposal of multiflora rose, and designs of an AI invasive plant scanner."
+  }
+}
